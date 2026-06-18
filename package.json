@@ -1,0 +1,11 @@
+{
+  "name": "ai-mindshare",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "AI Mindshare · walking skeleton（契約驅動，零依賴 ES modules）",
+  "scripts": {
+    "test": "node test/skeleton.test.mjs",
+    "serve": "python3 -m http.server 8000"
+  }
+}

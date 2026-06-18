@@ -28,3 +28,10 @@ export function commit(label, producer) {
   _subs.forEach((fn) => fn(_state, label));
   return _state;
 }
+
+// 測試/開發接縫：把 STATE 重置回 seed 的乾淨副本（讓每個測項彼此隔離）。
+// 正式 UI 流程不該呼叫它。
+export function resetState() {
+  _state = structuredClone(SEED);
+  return _state;
+}

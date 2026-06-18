@@ -31,6 +31,14 @@ python3 -m http.server 8000
 - 改 `src/state/initial-state.js` 裡家登的 `aliases[]`、重整 → 數字會變
   （拔掉 `Gudeng`/`GUDENG` → 6 ÷ 11 = 54.5%，已驗證）。
 
+回歸測試（鎖驗收 + 契約守門，零依賴）：
+
+```bash
+cd ai-mindshare && npm test     # = node test/skeleton.test.mjs
+```
+
+涵蓋：①骨架驗收（真分數、改 aliases 會變）②M-asset-brand 不變式（owner 純淨/權限硬擋/RLS/intake 白名單）③契約守門（黃金律問句無品牌名、受控 enum）。
+
 headless 驗證計算路徑（不碰 DOM）：
 
 ```bash
