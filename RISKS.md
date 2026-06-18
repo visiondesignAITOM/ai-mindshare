@@ -29,7 +29,7 @@
 - run 層的「完成判定」：容許部分失敗（如 95% 任務成功即算 done，標註缺漏），不要全有全無。
 - n8n 的重試/退避/佇列策略；冪等設計（同一 task 重跑不重複計分）。
 
-**便宜鉤子（建 run/task 時順手埋）**：`run` 加 `completeness`（成功任務比例）、`task` 的 status 預留 `failed`/`retrying` 值。
+**便宜鉤子（建 run/task 時順手埋）**：`run` 加 `completeness`（成功任務比例）、`task` 的 status 預留 `failed`/`retrying` 值。　✅ **已埋（schema v4 / P0）**：`run.completeness`、`TASK_STATUS` 值域。重試/續跑機制仍待 P2。
 
 **歸屬**：M-execution。
 
@@ -63,7 +63,7 @@
 - 排程觸發前的預估閘門：算這次矩陣會產生幾筆、預估成本，超閾值要人工確認。
 - 矩陣大小在 RD 核准時就顯示（讓人看到「這次 540 筆、約 NT$ X」再按）。
 
-**便宜鉤子**：RD 核准畫面顯示「矩陣筆數 ＝ personas × facets × models × repeat」，先讓數字可見。
+**便宜鉤子**：RD 核准畫面顯示「矩陣筆數 ＝ personas × facets × models × repeat」，先讓數字可見。　✅ **已埋（schema v4 / P0）**：`rd.matrix_size`。成本預估閘門仍待 P2。
 
 **歸屬**：M-execution（閘門）＋ M-billing（記帳）。
 
@@ -80,7 +80,7 @@
 - `run` 記錄「本次實際用了哪幾個模型、哪幾個缺席」，讓分數可解釋（少了豆包的 62% vs 滿配的 62% 不同）。
 - model adapter 層抽象：換 API/換模型不動上層（接 ai_model 表）。
 
-**便宜鉤子**：`run` 加 `models_used[]` / `models_absent[]`（建 run 時順手）。
+**便宜鉤子**：`run` 加 `models_used[]` / `models_absent[]`（建 run 時順手）。　✅ **已埋（schema v4 / P0）**。降級策略仍待 P2。
 
 **歸屬**：M-execution（adapter + 降級）。
 

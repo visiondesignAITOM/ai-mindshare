@@ -28,6 +28,10 @@ export function buildResearchDesign(brand, template) {
     approved_by: 'god',
   };
 
+  // R3 便宜鉤子：探測矩陣筆數可見（核准前先讓數字露出，之後接成本預估閘門）
+  // 矩陣 = personas × models × 問句 × repeat（= M-execution 實際 fan-out 的維度）
+  rd.matrix_size = rd.personas.length * rd.models.length * rd.questions.length * rd.repeat;
+
   commit('buildResearchDesign', (s) => ({ ...s, rd }));
   return rd;
 }

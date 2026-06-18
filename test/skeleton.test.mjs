@@ -15,7 +15,7 @@ import {
 import { setSession } from '../src/modules/m-shell/index.js';
 import { getSkeletonTemplate } from '../src/modules/m-asset-template/index.js';
 import { buildResearchDesign } from '../src/modules/m-research/index.js';
-import { runDiagnosis } from '../src/modules/m-execution/index.js';
+import { runDiagnosis, TASK_STATUS } from '../src/modules/m-execution/index.js';
 import { runAnalysis } from '../src/modules/m-analysis/index.js';
 
 // —— 迷你斷言器 —————————————————————————————————————
@@ -50,6 +50,25 @@ async function testSkeleton() {
   const reduced = await diagnose({ aliases: ['家登', '家登精密', '3680'] });
   ok(reduced.score.mindshare < score.mindshare,
     `拔別名後 mindshare 應下降：${(score.mindshare * 100).toFixed(1)}% → ${(reduced.score.mindshare * 100).toFixed(1)}%`);
+}
+
+// ===== D. RISKS 便宜鉤子（schema v4）================================
+async function testCheapHooks() {
+  console.log('D. RISKS 便宜鉤子');
+  resetState();
+  const brand = getBrand('b_gudeng');
+  const rd = buildResearchDesign(brand, getSkeletonTemplate());
+  // R3：矩陣筆數 = personas × models × 問句 × repeat
+  ok(rd.matrix_size === rd.personas.length * rd.models.length * rd.questions.length * rd.repeat,
+    `rd.matrix_size 正確，得 ${rd.matrix_size}`);
+  const run = await runDiagnosis(rd);
+  // R1：完成比例（骨架全成功 = 100）
+  ok(run.completeness === 100, `run.completeness 骨架應 100，得 ${run.completeness}`);
+  // R4：用到的模型 = rd.models、無缺席
+  ok(JSON.stringify(run.models_used) === JSON.stringify(rd.models), 'run.models_used = rd.models');
+  ok(run.models_absent.length === 0, 'run.models_absent 骨架應為空');
+  // task 狀態值域留好（R1）
+  ok(TASK_STATUS.includes('failed') && TASK_STATUS.includes('retrying'), 'TASK_STATUS 留有 failed/retrying');
 }
 
 // ===== B. M-asset-brand 範本模組不變式 ==============================
@@ -117,6 +136,7 @@ function testContracts() {
 // ===== 跑 =====
 const t0 = Date.now();
 await testSkeleton();
+await testCheapHooks();
 await testAssetBrand();
 testContracts();
 

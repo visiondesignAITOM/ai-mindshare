@@ -1,8 +1,9 @@
-# AI Mindshare · 資料 Schema 契約 v3
+# AI Mindshare · 資料 Schema 契約 v4
 
 > 全平台對「資料長什麼樣」的唯一共識。原型 STATE、未來 Supabase 表、Neo4j 圖，皆以此為準。
 > **v1**：併入探測設計層。**v2**：回填分析層。
 > **v3**：補 `industry_scan`（目標推導依據）與 `run`（一次執行／期間，支撐「會記憶」）。見 §10。
+> **v4**：埋 RISKS 便宜鉤子（`run.completeness`/`models_used[]`/`models_absent[]`、`rd.matrix_size`）。見 §11。
 
 ---
 
@@ -120,6 +121,7 @@ rd_id / brand_id（匯入）/ template_id（套用）/ **lens_id** / industry_sc
 **targets**：{ metric, target_value, derived_from: industry_scan_id }（必須由掃描推導，不可憑感覺）
 **markets[]**（跨國時多市場）/ models[]（依市場解析，= RD.models）/ repeat / schedule
 competitors_in[]（= RD.comp_in）/ personas[] / facets[]
+**matrix_size**（v4，R3 便宜鉤子）：探測矩陣筆數 = personas × models × 問句 × repeat。核准前露出，之後接成本預估閘門。
 status：draft｜pending_review｜approved｜running｜done / approved_by（品牌方核准，見 permissions §3）
 
 > **探測矩陣**：單一市場 = personas × facets × (該市場 models) × repeat。
@@ -130,6 +132,8 @@ status：draft｜pending_review｜approved｜running｜done / approved_by（品�
 run_id / rd_id / brand_id / **period**（如 2026-06）/ status（running｜done｜failed）
 **prev_run_id**：對照基礎，**合格對照才填，否則 null**
 **baseline_flag**：true = 無對照（首次/換版/斷期），三件套據此切換「顯示 vs 上期」或「基準線」
+**completeness**（v4，R1 便宜鉤子）：成功任務比例（0–100）。容許部分失敗的「完成判定」依據，不全有全無。
+**models_used[]／models_absent[]**（v4，R4 便宜鉤子）：本次實際跑出/缺席的模型，讓分數可解釋（少了某模型的 62% ≠ 滿配 62%）。
 - **合格對照 run 條件（三者皆須滿足，否則不比對）**：
   ① 同一個 `rd_id`（同食譜、未換版）　② status＝done（正常完成）　③ 時間上最近的一筆
 - **不強行比對**：撈不到合格對照 → `baseline_flag=true`、`prev_run_id=null`，誠實顯示「首次基準，無對照」。
@@ -246,3 +250,16 @@ STATE = {
 - **`run`（執行層，新一級物件）**：rd 是食譜、run 是那一鍋。每月一次執行 = 一個 run，所有產物（task/evidence/score/interpretation/report）改掛 `run_id`。
 - **對照規則（會記憶）**：`prev_run_id` 只在「同 rd + done + 最近一筆」三條件皆滿足時才連；否則 `baseline_flag=true`、不強行比對、誠實顯示「基準線」。落地「會記憶的三件套」鐵律。
 - 影響 modules：industry_scan 由新 `M-asset-scan` 擁有；run 由 `M-execution` 擁有。
+
+---
+
+## 11. v4 回填說明（RISKS 便宜鉤子）
+
+`RISKS.md` 點名「趁早埋、別等擴大才回頭改結構」的便宜鉤子，趁 walking skeleton 建 run/rd 時順手埋好值域，**功能（重試/降級/成本閘門）仍留到對應階段做**：
+
+- **`run.completeness`（R1）**：成功任務比例。完成判定容許部分失敗，不全有全無；P2 接重試/續跑時直接用。
+- **`run.models_used[]／models_absent[]`（R4）**：本次哪些模型有結果/缺席。多模型時的優雅降級基礎，且讓分數可解釋。
+- **`rd.matrix_size`（R3）**：探測矩陣筆數，核准前露出。P2 接「預估筆數 × 成本 → 超閾值人工確認」的成本閘門。
+- **`task.status` 值域**：留 `pending｜running｜done｜failed｜retrying`（見 `M-execution` 的 `TASK_STATUS`）。
+
+> 這些是「埋鉤子」不是「解風險」：RISKS R1/R3/R4 仍標未解，只是結構先留好，到觸發階段不必改 schema。

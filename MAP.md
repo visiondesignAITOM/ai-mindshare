@@ -67,7 +67,7 @@
 | 分析層 · 全鏈（正規化→解讀→歸屬） | ✅ | 決策紀錄_分析層/解讀站/六視角/正規化/產出規格 |
 | 哲學地基（數位孿生/AI-to-AI/聚焦鐵律） | ✅ | 決策紀錄_分析層與哲學地基 |
 | 競爭定位 | ✅ | 決策紀錄_競品分析 / 需求現場的解碼機 |
-| 五份契約對齊分析層 | ✅ | schema v3 / modules v3 / naming v2 / permissions v2 / tokens v1 |
+| 五份契約對齊分析層 | ✅ | schema v4 / modules v3 / naming v2 / permissions v2 / tokens v1 |
 | 產業掃描 industry_scan（目標推導依據） | ✅ | schema §10 |
 | 期間 run + 對照規則（會記憶骨架） | ✅ | schema §10 |
 | 溯源層（URL→接觸點分類法） | ⬜ | 待設計（下游，骨架後做） |
