@@ -4,6 +4,19 @@
 
 @import url('../../contracts/tokens.css');
 
+/* —— 灰階殼層期 · 皮最後上 ————————————————————————————————
+   開發節奏：線框/殼層階段全程灰階，視覺風格（teal 等）最後一步才上。
+   做法：不改 tokens.css 契約，只在此把「色彩類」token 暫時中性化成灰；
+   最後上皮時，整段刪除即恢復 tokens.css 的原色。中性色（ink/muted/paper…）不動。 */
+:root {
+  --vital:      #6B7775;
+  --vital-d:    #3F4A48;
+  --vital-soft: #ECEFEE;
+  --good:   #5A716F;
+  --alert:  #8A7F70;  --alert-soft: #EFEDEA;
+  --violet: #6B7775;  --blue: #5A716F;
+}
+
 * { box-sizing: border-box; }
 
 body {
@@ -195,3 +208,78 @@ button.rerun {
   cursor: pointer;
 }
 button.rerun:hover { background: var(--vital); }
+
+/* ============================================================
+   M-asset-brand · 廠商資料（一覽 → 詳情）· 殼層級別 · 灰階
+   結構/互動基準：prototype/MindShare_UI殼層_v1.html 的 vendor 頁
+   ============================================================ */
+
+.view-pad { display: block; }
+.view-pad + .view-pad { margin-top: 20px; }
+
+.vhead {
+  display: flex; align-items: flex-start; justify-content: space-between;
+  gap: 16px; margin-bottom: 16px;
+}
+.vhead h1 { margin: 4px 0 4px; font-size: 22px; }
+.vhead p { margin: 0; }
+
+/* 通用按鈕（灰階） */
+.btn {
+  font-family: var(--sans); font-size: 14px;
+  color: var(--card); background: var(--vital-d);
+  border: 1px solid var(--vital-d); border-radius: var(--r-md);
+  padding: 9px 16px; cursor: pointer; white-space: nowrap;
+}
+.btn:hover { background: var(--ink); border-color: var(--ink); }
+.btn.ghost { color: var(--ink); background: transparent; border-color: var(--hair); }
+.btn.ghost:hover { border-color: var(--muted); background: var(--vital-soft); }
+
+/* —— 一覽 grid 卡片 —— */
+.vl-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 14px; }
+.vl-card {
+  text-align: left; cursor: pointer; font-family: var(--sans);
+  background: var(--card); border: 1px solid var(--hair);
+  border-radius: var(--r-lg); padding: 16px 18px; box-shadow: var(--shadow-card);
+  display: grid; gap: 8px;
+}
+.vl-card:hover { border-color: var(--muted); }
+.vl-name { font-size: 16px; font-weight: 600; color: var(--ink); }
+.vl-ind { font-size: 13px; }
+.vl-meta { display: flex; align-items: center; gap: 8px; font-size: 13px; }
+
+/* —— 完整度條 —— */
+.vbar { display: inline-block; width: 84px; height: 8px; background: var(--line); border-radius: var(--r-sm); overflow: hidden; vertical-align: middle; }
+.vbar-fill { display: block; height: 100%; background: var(--vital); }
+.vd-bar { height: 8px; margin: 0 0 18px; }
+.vd-bar .vbar { width: 100%; height: 8px; display: block; }
+
+/* —— 詳情 —— */
+.vd-back { display: inline-block; margin-bottom: 12px; color: var(--vital-d); cursor: pointer; font-size: 14px; }
+.vd-back:hover { text-decoration: underline; }
+.vd-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.vd-comp { font-size: 13px; color: var(--muted); }
+.pfbanner {
+  background: var(--vital-soft); color: var(--ink);
+  border-radius: var(--r-md); padding: 10px 14px; font-size: 13px; margin-bottom: 14px;
+}
+
+/* —— 詳情卡片雙欄 —— */
+.pf2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+@media (max-width: 680px) { .pf2 { grid-template-columns: 1fr; } }
+.pf2 .card { box-shadow: none; }
+.card .ct { font-weight: 600; margin-bottom: 12px; }
+.card .cthint { font-weight: 400; font-size: 12px; color: var(--muted); margin-left: 6px; }
+
+/* —— 欄位 —— */
+.field { display: grid; gap: 4px; margin-bottom: 12px; }
+.field:last-child { margin-bottom: 0; }
+.field label { font-size: 13px; color: var(--muted); }
+.field .fhint { color: var(--dim); font-size: 11px; }
+.pin {
+  font-family: var(--sans); font-size: 14px; color: var(--ink);
+  background: var(--paper); border: 1px solid var(--hair);
+  border-radius: var(--r-md); padding: 8px 10px; resize: vertical; width: 100%;
+}
+.pin:focus { outline: none; border-color: var(--muted); }
+.rovalue { font-size: 14px; color: var(--ink); padding: 8px 10px; background: var(--line); border-radius: var(--r-md); white-space: pre-wrap; }

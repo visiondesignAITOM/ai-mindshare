@@ -3,7 +3,7 @@
 > **這是所有「已拍板結論」的唯一索引。想知道「我到底定了什麼」，看這一張，不用翻會議記錄。**
 > 結論在這裡 + 契約裡（真相）；「為什麼這樣定」在 `docs/decisions/`（凍結的脈絡）。
 > 狀態：✅ 鎖定　◐ 傾向未拍板　🧊 故意冷凍（留路不做）
-> 最後更新：2026-06-18（schema 已升 v3：補 industry_scan + run）
+> 最後更新：2026-06-18（schema 已升 v4：把 RISKS 便宜鉤子納入 run/rd，見 G10）
 
 ---
 
@@ -91,6 +91,7 @@
 | G7 | industry_scan＝目標推導依據（市場結構/競品普查/品類天花板），一對多品牌底圖 | ✅ | schema §10 |
 | G8 | run＝一次執行/期間一級物件（rd 食譜、run 那一鍋），產物掛 run_id | ✅ | schema §10 |
 | G9 | 對照規則：prev_run_id 僅「同 rd＋done＋最近」三條件滿足才連，否則 baseline_flag、不強行比對 | ✅ | schema §10 |
+| G10 | schema 升 v4：把 RISKS 便宜鉤子正式納入契約（run.completeness／models_used／models_absent、rd.matrix_size、TASK_STATUS 值域）。動機＝契約追上 walking skeleton 程式，非新增功能 | ✅ | schema §11 / RISKS R1·R3·R4·R6 |
 
 ---
 

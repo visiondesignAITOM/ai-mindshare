@@ -1,7 +1,10 @@
-// M-asset-brand · views（品牌庫 / 編輯 / intake / 唯讀卡）
+// M-asset-brand · views（廠商資料：一覽 → 詳情 · 殼層級別 · 灰階）
 // ---------------------------------------------------------------
-// view 只把 STATE 畫出來、把表單收回成 patch；寫入一律走 index.js 的 action。
-// 同一份 STATE、兩種投影：god = 全欄可編；品牌方 intake = 只描述性欄位可編。
+// 結構與互動基準：prototype/MindShare_UI殼層_v1.html 的 vendor 頁（唯讀參考，未遷移其碼）。
+// 互動模式：依 contracts/interaction.md —— 資產編輯走「清單 → 詳情」master-detail，
+//   流程裡不就地改持久資產；god 全欄、品牌方 intake 受限投影（permissions §2/§4）。
+// 視覺：灰階殼層期，皮最後上（見 app.css 的色彩中性化覆蓋區）。
+// 資料/寫入一律走 index.js 的 action；view 只把 STATE 畫出來、把表單收成 patch。
 // ---------------------------------------------------------------
 
 import { BRAND_FIELDS } from './index.js';
@@ -9,8 +12,18 @@ import { BRAND_FIELDS } from './index.js';
 function esc(s) {
   return String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 }
+function fieldDef(key) { return BRAND_FIELDS.find((f) => f.key === key); }
 
-// —— 儲存值 → 輸入框字串 —————————————————————————————
+// 詳情頁的欄位分組（對齊殼層 vendor 的卡片分組）。競爭格局 god 專屬（對品牌方隱藏）。
+const FIELD_GROUPS = [
+  { title: '企業基本資料', keys: ['name', 'industry', 'market', 'languages'] },
+  { title: '品牌定位與產品', keys: ['positioning', 'value_props', 'key_message', 'probe_keywords'] },
+  { title: '競爭格局', keys: ['competitors'], godOnly: true, hint: '源點分析 · 對品牌方隱藏' },
+  { title: '數位接觸點', keys: ['touchpoints'], hint: 'AI 會從這些來源讀到你' },
+  { title: '指涉別名 aliases', keys: ['aliases'], hint: '正規化比對用，可累積回沉' },
+];
+
+// —— 儲存值 ↔ 輸入框字串 ————————————————————————————
 function toInputValue(field, brand) {
   const v = brand[field.key];
   if (field.kind === 'scalar') return v ?? '';
@@ -18,111 +31,120 @@ function toInputValue(field, brand) {
   if (field.kind === 'pairs') return (v || []).map((o) => field.cols.map((c) => o[c] ?? '').join(' | ')).join('\n');
   return '';
 }
-
-// —— 輸入框字串 → 儲存值（收表單時用）——————————————————
 function fromInputValue(field, raw) {
   if (field.kind === 'scalar') return raw.trim();
   if (field.kind === 'list') return raw.split('\n').map((s) => s.trim()).filter(Boolean);
   if (field.kind === 'pairs') {
     return raw.split('\n').map((s) => s.trim()).filter(Boolean).map((line) => {
       const parts = line.split('|').map((p) => p.trim());
-      const o = {};
-      field.cols.forEach((c, i) => { o[c] = parts[i] || ''; });
-      return o;
+      const o = {}; field.cols.forEach((c, i) => { o[c] = parts[i] || ''; }); return o;
     });
   }
   return raw;
 }
 
-// —— 單一欄位（editable 決定可編或唯讀投影）——————————————
 function renderField(field, brand, editable) {
   const val = toInputValue(field, brand);
-  const hint = field.kind === 'pairs' ? `（每行一筆：${field.cols.join(' | ')}）`
-    : field.kind === 'list' ? '（每行一項）' : '';
+  const hint = field.kind === 'pairs' ? `每行一筆：${field.cols.join(' | ')}`
+    : field.kind === 'list' ? '每行一項' : '';
   if (!editable) {
-    return `<label class="field ro"><span class="fl">${field.label}</span>
-      <div class="rovalue">${esc(val) || '<span class="muted">—</span>'}</div></label>`;
+    return `<div class="field"><label>${field.label}</label>
+      <div class="rovalue">${esc(val) || '<span class="muted">—</span>'}</div></div>`;
   }
   const input = field.kind === 'scalar'
-    ? `<input type="text" data-field="${field.key}" value="${esc(val)}">`
-    : `<textarea data-field="${field.key}" rows="${field.kind === 'pairs' ? 3 : 2}">${esc(val)}</textarea>`;
-  return `<label class="field"><span class="fl">${field.label}<em class="hint">${hint}</em></span>${input}</label>`;
+    ? `<input class="pin" data-field="${field.key}" value="${esc(val)}">`
+    : `<textarea class="pin" data-field="${field.key}" rows="${field.kind === 'pairs' ? 3 : 2}">${esc(val)}</textarea>`;
+  return `<div class="field"><label>${field.label}${hint ? ` <span class="fhint">（${hint}）</span>` : ''}</label>${input}</div>`;
 }
 
-// —— 表單（mode：'god' 全欄可編｜'intake' 只 intake 欄位可編）————
-export function renderBrandForm(brand, mode) {
-  const fields = BRAND_FIELDS.map((f) => {
-    const editable = mode === 'god' ? true : f.intake;
-    return renderField(f, brand, editable);
-  }).join('');
-  const title = mode === 'god' ? '編輯品牌（源點）' : '填寫品牌資料（intake）';
-  const note = mode === 'intake'
-    ? '<p class="muted note">品牌方只能填自己品牌的描述性欄位；身分與狀態欄不可改（permissions §4）。</p>'
-    : '<p class="muted note">源點可編全部欄位（permissions §2 品牌檔案 god R/W）。</p>';
+// 完整度條
+function bar(pct) { return `<span class="vbar"><span class="vbar-fill" style="width:${pct}%"></span></span>`; }
+
+// ========== 一覽（vendorList）==========
+export function renderBrandLibrary(brands, session) {
+  const isGod = session.role === 'god';
+  const cards = brands.map((b) => `
+    <button class="vl-card" data-act="open" data-brand="${b.brand_id}">
+      <div class="vl-name">${esc(b.name)}</div>
+      <div class="vl-ind muted">${esc(b.industry) || '—'}</div>
+      <div class="vl-meta">${bar(b.completeness)} <span class="mono">${b.completeness}%</span>
+        <span class="chip">${esc(b.intake_status)}</span></div>
+    </button>`).join('');
+
   return `
-    <form class="brand-form card" data-brand="${brand.brand_id}" data-mode="${mode}">
-      <div class="kicker">M-asset-brand · ${mode}</div>
-      <h2>${title}</h2>
-      ${note}
-      <div class="fields">${fields}</div>
-      <div class="form-actions">
-        <button type="button" class="rerun" data-act="save">${mode === 'god' ? '儲存' : '送出 intake'}</button>
-        <button type="button" class="ghost" data-act="cancel">取消</button>
-        <span class="completeness">完整度 ${brand.completeness}%</span>
+    <section class="view-pad">
+      <div class="vhead">
+        <div>
+          <div class="kicker">M-asset-brand · 廠商資料${isGod ? '' : '（品牌方 · RLS 只見自己）'}</div>
+          <h1>廠商資料</h1>
+          <p class="muted">所有品牌方的正式資料表。點任一張卡進入${isGod ? '編輯' : '填寫'}${isGod ? '，或新增廠商建檔' : ''}。</p>
+        </div>
+        ${isGod ? '<button class="btn" data-act="add">＋ 新增廠商</button>' : ''}
       </div>
+      <div class="vl-grid">${cards || '<p class="muted">無廠商</p>'}</div>
+    </section>`;
+}
+
+// ========== 詳情（vendorDetail）==========
+// mode：'god'（全欄可編）｜'intake'（品牌方受限投影，競爭格局隱藏、身分欄唯讀）
+export function renderBrandDetail(brand, mode) {
+  const isGod = mode === 'god';
+
+  const groups = FIELD_GROUPS
+    .filter((g) => isGod || !g.godOnly)            // 競爭格局對品牌方隱藏（permissions / 殼層 vd_compCard）
+    .map((g) => {
+      const fields = g.keys.map((k) => {
+        const f = fieldDef(k);
+        const editable = isGod ? true : f.intake;   // 品牌方只可編 intake 欄位
+        return renderField(f, brand, editable);
+      }).join('');
+      return `<div class="card"><div class="ct">${g.title}${g.hint ? ` <span class="cthint">${g.hint}</span>` : ''}</div>${fields}</div>`;
+    }).join('');
+
+  const actions = isGod
+    ? `<button class="btn ghost" data-act="genIntake" data-brand="${brand.brand_id}">✦ 產生品牌方填寫表單</button>
+       <button class="btn" data-act="save">儲存廠商資料</button>`
+    : `<button class="btn" data-act="save">送出我的資料給源點 →</button>`;
+
+  const banner = isGod ? ''
+    : '<div class="pfbanner">品牌方填寫模式：只可填自己品牌的描述性欄位；身分欄與競爭格局不開放（permissions §4）。</div>';
+
+  return `
+    <form class="view-pad" data-brand="${brand.brand_id}" data-mode="${mode}">
+      <div class="vd-back" data-act="back">← 返回廠商一覽</div>
+      <div class="vhead">
+        <div>
+          <div class="kicker">M-asset-brand · ${isGod ? '源點編輯' : '品牌方 intake'}</div>
+          <h1>廠商資料 · ${esc(brand.name)}</h1>
+        </div>
+        <div class="vd-actions">
+          <span class="vd-comp">完整度 <b class="mono">${brand.completeness}%</b></span>
+          ${actions}
+        </div>
+      </div>
+      ${banner}
+      <div class="vd-bar">${bar(brand.completeness)}</div>
+      <div class="pf2">${groups}</div>
     </form>`;
 }
 
-// —— 從表單 DOM 收回 patch（給 shell 呼叫 action）————————————
+// 從詳情表單收回 patch（god 收全部可編欄、intake 只收 intake 欄）
 export function collectPatch(formEl) {
-  const mode = formEl.dataset.mode;
+  const isGod = formEl.dataset.mode === 'god';
   const patch = {};
   for (const f of BRAND_FIELDS) {
-    const editable = mode === 'god' ? true : f.intake;
-    if (!editable) continue;
+    if (!(isGod || f.intake)) continue;
     const el = formEl.querySelector(`[data-field="${f.key}"]`);
     if (el) patch[f.key] = fromInputValue(f, el.value);
   }
   return patch;
 }
 
-// —— 品牌庫列表（RLS 投影後的 brands）——————————————————
-function bar(pct) {
-  return `<span class="bar"><span class="fill" style="width:${pct}%"></span></span>`;
-}
-
-export function renderBrandLibrary(brands, session) {
-  const rows = brands.map((b) => `
-    <tr data-brand="${b.brand_id}">
-      <td><strong>${esc(b.name)}</strong><br><span class="muted">${esc(b.industry)}</span></td>
-      <td>${bar(b.completeness)} <span class="mono">${b.completeness}%</span></td>
-      <td><span class="chip">${esc(b.intake_status)}</span></td>
-      <td class="row-acts">
-        ${session.role === 'god' ? `<button class="link" data-act="edit" data-brand="${b.brand_id}">編輯</button>` : ''}
-        ${(session.role === 'god' || session.brand_id === b.brand_id) ? `<button class="link" data-act="intake" data-brand="${b.brand_id}">intake</button>` : ''}
-      </td>
-    </tr>`).join('');
-
-  const addBtn = session.role === 'god'
-    ? '<button class="rerun" data-act="add">＋ 新增品牌</button>' : '';
-
-  return `
-    <section class="card">
-      <div class="kicker">M-asset-brand · 品牌庫${session.role === 'brand' ? '（RLS：只見自己）' : ''}</div>
-      <h2>品牌庫</h2>
-      <table class="breakdown">
-        <thead><tr><th>品牌</th><th>完整度</th><th>intake</th><th></th></tr></thead>
-        <tbody>${rows || '<tr><td colspan="4" class="muted">無品牌</td></tr>'}</tbody>
-      </table>
-      <div class="form-actions">${addBtn}</div>
-    </section>`;
-}
-
-// —— 唯讀品牌卡（診斷視角重用）————————————————————————
+// 唯讀品牌卡（診斷視角重用）
 export function renderBrandCard(brand) {
   if (!brand) return '<div class="card muted">查無品牌</div>';
-  const props = brand.value_props.map((v) => `<li>${esc(v)}</li>`).join('');
-  const aliases = brand.aliases.map((a) => `<span class="chip">${esc(a)}</span>`).join('');
+  const props = (brand.value_props || []).map((v) => `<li>${esc(v)}</li>`).join('');
+  const aliases = (brand.aliases || []).map((a) => `<span class="chip">${esc(a)}</span>`).join('');
   return `
     <section class="card brand-card">
       <div class="kicker">M-asset-brand · 唯讀</div>
