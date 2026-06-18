@@ -67,7 +67,7 @@
 | 分析層 · 全鏈（正規化→解讀→歸屬） | ✅ | 決策紀錄_分析層/解讀站/六視角/正規化/產出規格 |
 | 哲學地基（數位孿生/AI-to-AI/聚焦鐵律） | ✅ | 決策紀錄_分析層與哲學地基 |
 | 競爭定位 | ✅ | 決策紀錄_競品分析 / 需求現場的解碼機 |
-| 五份契約對齊分析層 | ✅ | schema v4 / modules v3 / naming v2 / permissions v2 / tokens v1 |
+| 五份契約對齊分析層 | ✅ | schema v3 / modules v3 / naming v2 / permissions v2 / tokens v1 |
 | 產業掃描 industry_scan（目標推導依據） | ✅ | schema §10 |
 | 期間 run + 對照規則（會記憶骨架） | ✅ | schema §10 |
 | 溯源層（URL→接觸點分類法） | ⬜ | 待設計（下游，骨架後做） |
@@ -91,8 +91,8 @@
 | 里程碑 | 狀態 |
 |---|---|
 | 交接包完成 | ✅ |
-| 進 Claude Code · walking skeleton 第一個 PR | ✅（`src/`：家登→3問句→1模型→64.3% 真分數，見 `src/README.md`） |
-| M-asset-brand 做完整（範本模組） | ✅（品牌庫＋god編輯＋品牌方intake＋role-gate/RLS；`src/modules/m-asset-brand/`） |
+| 進 Claude Code · walking skeleton 第一個 PR | ⬜ |
+| M-asset-brand 做完整（範本模組） | ⬜ |
 | 其餘模組依序加肉 | ⬜ |
 
 ---
@@ -152,7 +152,7 @@
 ## 5. 檔案地圖（全部交接檔在哪）
 
 ```
-contracts/   tokens.css(v1) schema.md(v2) permissions.md(v2) modules.md(v2) naming.md(v2)
+contracts/   tokens.css schema.md(v3) permissions.md modules.md(v3) naming.md interaction.md
 state/       initial-state.js
 guide/       搬家指南_walking_skeleton.md
 decisions/   探測設計層 / 分析層與哲學地基 / 解讀站 / 六視角能力盤 /

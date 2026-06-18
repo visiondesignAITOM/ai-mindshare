@@ -29,7 +29,7 @@
 - run 層的「完成判定」：容許部分失敗（如 95% 任務成功即算 done，標註缺漏），不要全有全無。
 - n8n 的重試/退避/佇列策略；冪等設計（同一 task 重跑不重複計分）。
 
-**便宜鉤子（建 run/task 時順手埋）**：`run` 加 `completeness`（成功任務比例）、`task` 的 status 預留 `failed`/`retrying` 值。　✅ **已埋（schema v4 / P0）**：`run.completeness`、`TASK_STATUS` 值域。重試/續跑機制仍待 P2。
+**便宜鉤子（建 run/task 時順手埋）**：`run` 加 `completeness`（成功任務比例）、`task` 的 status 預留 `failed`/`retrying` 值。
 
 **歸屬**：M-execution。
 
@@ -63,7 +63,7 @@
 - 排程觸發前的預估閘門：算這次矩陣會產生幾筆、預估成本，超閾值要人工確認。
 - 矩陣大小在 RD 核准時就顯示（讓人看到「這次 540 筆、約 NT$ X」再按）。
 
-**便宜鉤子**：RD 核准畫面顯示「矩陣筆數 ＝ personas × facets × models × repeat」，先讓數字可見。　✅ **已埋（schema v4 / P0）**：`rd.matrix_size`。成本預估閘門仍待 P2。
+**便宜鉤子**：RD 核准畫面顯示「矩陣筆數 ＝ personas × facets × models × repeat」，先讓數字可見。
 
 **歸屬**：M-execution（閘門）＋ M-billing（記帳）。
 
@@ -80,7 +80,7 @@
 - `run` 記錄「本次實際用了哪幾個模型、哪幾個缺席」，讓分數可解釋（少了豆包的 62% vs 滿配的 62% 不同）。
 - model adapter 層抽象：換 API/換模型不動上層（接 ai_model 表）。
 
-**便宜鉤子**：`run` 加 `models_used[]` / `models_absent[]`（建 run 時順手）。　✅ **已埋（schema v4 / P0）**。降級策略仍待 P2。
+**便宜鉤子**：`run` 加 `models_used[]` / `models_absent[]`（建 run 時順手）。
 
 **歸屬**：M-execution（adapter + 降級）。
 
@@ -101,32 +101,11 @@
 
 ---
 
-## R6 · mentions[] 的歸屬：契約交會點　🟡　觸發：P1（M-analysis 模組會議）
-
-**風險（技術債，非運行風險）**：兩條契約在 `mentions[]` 上交會、需擇一定案。
-`schema.md §3` 把 `mentions[]` 掛在 `evidence` 上（正規化輸出單位）；但 `modules.md §1` 規定
-**evidence 的 owner 是 M-execution，M-analysis 只「讀」evidence、只「寫」scores**。
-若讓 M-analysis 把 mentions 回寫進 evidence，就違反「owner 唯一」（modules §3 鐵則 3，
-被點名為「整併衝突來源」）。
-
-**P0 骨架的處置**：選「owner 唯一」這條硬規則，正規化產出的 mentions 收進
-M-analysis 自己擁有的 `score.per_evidence[].mentions`，**不回寫 evidence**
-（見 `src/modules/m-analysis/index.js` 檔頭）。`evidence.mentions` 欄位保留為空陣列佔位。
-
-**待定案（P1 M-analysis 模組會議三選一）**：
-- ① 維持現況：mentions 永遠住 analysis 產物，schema §3 的「evidence.mentions」改註記為「邏輯歸屬，物理存於 score」。
-- ② evidence 在正規化後轉交 analysis 擁有（重畫 owner 邊界）。
-- ③ 引入「正規化結果」為獨立實體（mentions 自成一張表，掛 evidence_id 外鍵），兩個 owner 都只讀它。
-
-**歸屬**：M-analysis（[1] 正規化站）＋ 契約維護（schema/modules 對齊）。
-
----
-
 ## 6. 階段閘門表（進某階段前，這些風險必須先處理）
 
 | 階段 | 進場前必須已解 | 可帶著走的 |
 |---|---|---|
-| **P0 walking skeleton** | （無，全部可帶） | R1 R2 R3 R4 R5 R6 |
+| **P0 walking skeleton** | （無，全部可帶） | R1 R2 R3 R4 R5 |
 | **P1 單客戶 MVP** | 開始想 R5 的定位 | R1 R2 R3 R4 |
 | **P2 擴大（6模型/自動化）** | 🔴R1 必須有失敗處理／🟠R3 必須有成本閘門／🟠R4 想清降級 | R2 |
 | **P3 多租戶上線** | 🔴R2 必須有 RLS 安全測試 | — |
