@@ -14,17 +14,22 @@ import { getState, commit } from '../../state/store.js';
 // kind：scalar 純值｜list 字串陣列｜pairs 物件陣列（{a,b} 兩欄）
 // intake：品牌方 intake 可否填（permissions §4：只能填自己品牌的描述性欄位）
 export const BRAND_FIELDS = [
-  { key: 'name',           label: '品牌名稱',   kind: 'scalar', intake: false, core: true },
-  { key: 'industry',       label: '產業',       kind: 'scalar', intake: true,  core: true },
-  { key: 'market',         label: '市場',       kind: 'scalar', intake: true,  core: true },
-  { key: 'languages',      label: '語言',       kind: 'list',   intake: true,  core: true },
-  { key: 'positioning',    label: '定位',       kind: 'scalar', intake: true,  core: true },
-  { key: 'value_props',    label: '價值主張',   kind: 'list',   intake: true,  core: true },
-  { key: 'key_message',    label: '關鍵訊息',   kind: 'scalar', intake: true,  core: true },
-  { key: 'competitors',    label: '競品',       kind: 'pairs',  intake: true,  core: true, cols: ['name', 'note'] },
-  { key: 'touchpoints',    label: '接觸點',     kind: 'pairs',  intake: true,  core: false, cols: ['type', 'url'] },
-  { key: 'probe_keywords', label: '探測關鍵字', kind: 'list',   intake: true,  core: true },
-  { key: 'aliases',        label: '別名表',     kind: 'list',   intake: true,  core: true },
+  { key: 'name',            label: '品牌名稱',     kind: 'scalar', intake: false, core: true },
+  { key: 'legal_id',        label: '法人/統一編號', kind: 'scalar', intake: true,  core: false },  // v5 身分欄，非探測
+  { key: 'industry',        label: '產業',         kind: 'scalar', intake: true,  core: true },
+  { key: 'website',         label: '官方網站',     kind: 'scalar', intake: true,  core: true },     // v5
+  { key: 'market',          label: '市場',         kind: 'scalar', intake: true,  core: true },
+  { key: 'languages',       label: '語言',         kind: 'list',   intake: true,  core: true },
+  { key: 'positioning',     label: '一句話定位',   kind: 'scalar', intake: true,  core: true },
+  { key: 'product_lines',   label: '產品/服務線',  kind: 'list',   intake: true,  core: true },     // v5
+  { key: 'differentiator',  label: '核心差異',     kind: 'scalar', intake: true,  core: true },     // v5
+  { key: 'target_audience', label: '目標客群',     kind: 'scalar', intake: true,  core: true },     // v5
+  { key: 'value_props',     label: '價值主張',     kind: 'list',   intake: true,  core: true },
+  { key: 'key_message',     label: '關鍵訊息',     kind: 'scalar', intake: true,  core: true },
+  { key: 'competitors',     label: '競品',         kind: 'pairs',  intake: true,  core: true, cols: ['name', 'note'] },
+  { key: 'touchpoints',     label: '接觸點',       kind: 'pairs',  intake: true,  core: false, cols: ['type', 'url'] },
+  { key: 'probe_keywords',  label: '探測關鍵字',   kind: 'list',   intake: true,  core: true },
+  { key: 'aliases',         label: '別名表',       kind: 'list',   intake: true,  core: true },
 ];
 
 const CORE_KEYS = BRAND_FIELDS.filter((f) => f.core).map((f) => f.key);

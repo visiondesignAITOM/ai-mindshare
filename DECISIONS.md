@@ -3,7 +3,7 @@
 > **這是所有「已拍板結論」的唯一索引。想知道「我到底定了什麼」，看這一張，不用翻會議記錄。**
 > 結論在這裡 + 契約裡（真相）；「為什麼這樣定」在 `docs/decisions/`（凍結的脈絡）。
 > 狀態：✅ 鎖定　◐ 傾向未拍板　🧊 故意冷凍（留路不做）
-> 最後更新：2026-06-18（schema 已升 v4：把 RISKS 便宜鉤子納入 run/rd，見 G10）
+> 最後更新：2026-06-18（schema 已升 v5：brand 補 5 欄，見 G11）
 
 ---
 
@@ -92,6 +92,7 @@
 | G8 | run＝一次執行/期間一級物件（rd 食譜、run 那一鍋），產物掛 run_id | ✅ | schema §10 |
 | G9 | 對照規則：prev_run_id 僅「同 rd＋done＋最近」三條件滿足才連，否則 baseline_flag、不強行比對 | ✅ | schema §10 |
 | G10 | schema 升 v4：把 RISKS 便宜鉤子正式納入契約（run.completeness／models_used／models_absent、rd.matrix_size、TASK_STATUS 值域）。動機＝契約追上 walking skeleton 程式，非新增功能 | ✅ | schema §11 / RISKS R1·R3·R4·R6 |
+| G11 | schema 升 v5：契約守門落地——做 M-asset-brand 前端時殼層 vendor 需要、schema 供不出的 5 欄補進 brand（legal_id／website／product_lines／differentiator／target_audience），補契約不硬改介面 | ✅ | schema §12 |
 
 ---
 

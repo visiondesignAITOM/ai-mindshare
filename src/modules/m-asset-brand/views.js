@@ -16,11 +16,11 @@ function fieldDef(key) { return BRAND_FIELDS.find((f) => f.key === key); }
 
 // 詳情頁的欄位分組（對齊殼層 vendor 的卡片分組）。競爭格局 god 專屬（對品牌方隱藏）。
 const FIELD_GROUPS = [
-  { title: '企業基本資料', keys: ['name', 'industry', 'market', 'languages'] },
-  { title: '品牌定位與產品', keys: ['positioning', 'value_props', 'key_message', 'probe_keywords'] },
+  { title: '企業基本資料', keys: ['name', 'legal_id', 'industry', 'website', 'market', 'languages'] },
+  { title: '品牌定位與產品', keys: ['positioning', 'product_lines', 'differentiator', 'target_audience', 'value_props', 'key_message'] },
   { title: '競爭格局', keys: ['competitors'], godOnly: true, hint: '源點分析 · 對品牌方隱藏' },
   { title: '數位接觸點', keys: ['touchpoints'], hint: 'AI 會從這些來源讀到你' },
-  { title: '指涉別名 aliases', keys: ['aliases'], hint: '正規化比對用，可累積回沉' },
+  { title: '探測種子', keys: ['probe_keywords', 'aliases'], hint: '生成問句 / 正規化比對的種子' },
 ];
 
 // —— 儲存值 ↔ 輸入框字串 ————————————————————————————

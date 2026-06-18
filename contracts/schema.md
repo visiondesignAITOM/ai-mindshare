@@ -1,9 +1,10 @@
-# AI Mindshare · 資料 Schema 契約 v4
+# AI Mindshare · 資料 Schema 契約 v5
 
 > 全平台對「資料長什麼樣」的唯一共識。原型 STATE、未來 Supabase 表、Neo4j 圖，皆以此為準。
 > **v1**：併入探測設計層。**v2**：回填分析層。
 > **v3**：補 `industry_scan`（目標推導依據）與 `run`（一次執行／期間，支撐「會記憶」）。見 §10。
 > **v4**：埋 RISKS 便宜鉤子（`run.completeness`/`models_used[]`/`models_absent[]`、`rd.matrix_size`）。見 §11。
+> **v5**：補 `brand` 5 欄（legal_id/website/product_lines/differentiator/target_audience），來源＝殼層 vendor 需求。見 §12。
 
 ---
 
@@ -36,6 +37,12 @@ competitors[]：{name, note}
 **touchpoints[]：{type（官網/社群/媒體/評論站/百科/`marketplace`/目錄）, url}** ← v1 新增 marketplace
 probe_keywords[] / evidence_assets[] / completeness / intake_status
 **aliases[]**（v2）：品牌別名表，正規化指涉解析用，可累積回沉。例 `['虎山','HUSHAN','Hu Shan']`
+**v5 新增（殼層 vendor 需求 → 補契約，見 §12）**：
+- `legal_id`：法人 / 統一編號（正式資料表身分欄；非探測欄）
+- `website`：官方網站（canonical URL；touchpoints 是更廣的來源清單，此為主站）
+- `product_lines[]`：產品 / 服務線（與 value_props 分開：賣什麼 vs 為何選你）
+- `differentiator`：核心差異（為什麼選你，與競品最不一樣的一點）
+- `target_audience`：目標客群（品牌層描述；與 persona 實體不同，persona 是探測用的細化人物）
 
 ### `persona`（受眾人物）— v1 改為三維
 persona_id / name / description / locale / sample_phrasing[]
@@ -264,3 +271,19 @@ STATE = {
 
 > 這些是「埋鉤子」不是「解風險」：RISKS R1/R3/R4 仍標未解，只是結構先留好，到觸發階段不必改 schema。
 > 落地對齊：本欄位先於 src（walking skeleton）寫入，本次升版是「契約追上程式」。
+
+---
+
+## 12. v5 回填說明（brand 欄位 · 殼層 vendor 需求）
+
+落實「**契約守門**」：做 M-asset-brand 前端時，殼層 `vendor` 頁的廠商資料表用到幾個欄位 schema 供不出 → **補契約，不硬改介面**。為 `brand` 補 5 欄：
+
+| 欄位 | 是什麼 | 與既有欄位的界線 |
+|---|---|---|
+| `legal_id` | 法人 / 統一編號 | 正式資料表身分欄；非探測欄（不影響算分） |
+| `website` | 官方網站（主站 URL） | `touchpoints[]` 是更廣的「AI 讀得到你的來源」清單；此為 canonical 主站 |
+| `product_lines[]` | 產品 / 服務線（賣什麼） | 與 `value_props[]`（為何選你）分開 |
+| `differentiator` | 核心差異（與競品最不一樣的一點） | 比 `key_message`（對外訊息）更聚焦在「差異」 |
+| `target_audience` | 目標客群（品牌層一句話） | 與 `persona` 實體不同：persona 是探測用的三維細化人物 |
+
+> 未納入：殼層其餘欄位皆可由既有欄位涵蓋。本次只補「真的供不出」的 5 個（不憑感覺擴張 schema）。

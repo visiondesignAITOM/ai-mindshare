@@ -22,7 +22,7 @@
 | 檔案 | 版本 | 是什麼 |
 |---|---|---|
 | `tokens.css` | v1 | 設計 token。模組只能用 var()，禁止寫死色碼/圓角/陰影 |
-| `schema.md` | **v4** | 資料 schema。所有實體、欄位、STATE 形狀（含分析層 + run/掃描 + RISKS 便宜鉤子） |
+| `schema.md` | **v5** | 資料 schema。所有實體、欄位、STATE 形狀（含分析層 + run/掃描 + RISKS 便宜鉤子 + brand 補欄） |
 | `permissions.md` | **v2** | 權限矩陣。源點 god vs 品牌方唯讀；IP 庫源點專屬 |
 | `modules.md` | **v3** | 模組地圖。分析分站化＋M-interpret＋M-asset-scan |
 | `naming.md` | **v2** | 命名慣例。一詞一名、受控 enum（含分析層）、ID 規則 |

@@ -20,10 +20,15 @@ export const STATE = {
         brand_id: 'b_hushan',
         tenant_id: 't_aitom',
         name: '虎山實業 HUSHAN Autoparts',
+        legal_id: '虎山實業股份有限公司 · 7736',                  // v5
         industry: '汽車售後零件 (automotive aftermarket)',
+        website: 'https://www.hushan.com.tw',                     // v5
         market: 'global-export',
         languages: ['zh-TW', 'en', 'multi'],
         positioning: '全球最大 AM 售後車門把手廠｜不易斷的車門把手',
+        product_lines: ['車門外把手', '車門內把手', '尾門/後門把手', '把手相關五金'],  // v5
+        differentiator: '不易斷的耐用度 ＋ 全球 100+ 國通路覆蓋的量產規模',          // v5
+        target_audience: '北美 AM 維修通路進口商 / 經銷商 / 採購',                  // v5
         value_props: ['耐用度 (不易斷)', '量產規模', '全球通路覆蓋 100+ 國', '性價比'],
         key_message: '銷量千萬支、北美半壁江山的耐用車門把手',
         competitors: [
@@ -45,10 +50,15 @@ export const STATE = {
         brand_id: 'b_gudeng',
         tenant_id: 't_aitom',
         name: '家登精密 Gudeng (3680)',
+        legal_id: '家登精密工業股份有限公司 · 3680',                // v5
         industry: '半導體設備 / 光罩載具',
+        website: 'https://www.gudeng.com',                          // v5
         market: 'global-export',
         languages: ['zh-TW', 'en', 'ja', 'ko', 'multi'],
         positioning: '全球關鍵材料的傳載與保護解決方案供應商｜EUV Pod 全球市佔逾 80%',
+        product_lines: ['EUV Pod', '光罩傳載盒 (reticle pod)', 'FOUP', '晶圓 / 光罩載具'],  // v5
+        differentiator: 'EUV Pod 全球市佔逾 80%、與 Intel 共制 SEMI 標準的認證壁壘',         // v5
+        target_audience: '半導體大廠技術評估者 / 採購 / 認證合規',                          // v5
         value_props: ['EUV Pod 認證壁壘', '先進製程標準共同制定者 (SEMI)', 'ESG 融入產品生命週期', '一站式售後服務'],
         key_message: '供應台積電 2/3nm、與 Intel 共制標準的光罩載具龍頭',
         competitors: [
