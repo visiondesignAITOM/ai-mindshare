@@ -1,48 +1,130 @@
-// M-shell（骨架版）·  把最小路徑從頭通到尾
+// M-shell（入口）·  路由 + role-gate + 把各 owner 模組的 view 投影到畫面
 // ---------------------------------------------------------------
-// 匯入家登 → 套極簡模板 → 呼叫 1 模型 → 收 raw_answer →
-//   正規化出 mentions → 算 1 個真分數 → 畫在畫面上（三件套 ①）。
-// shell 只負責編排與投影；計算/資料都在各 owner 模組裡。
+// shell 只編排與投影；資料/計算都在各 owner 模組裡。
+// 兩個 view：
+//   · brands    → M-asset-brand（品牌庫 / 編輯 / intake）
+//   · diagnosis → walking skeleton 那條路徑（god 專屬）
 // ---------------------------------------------------------------
 
-import { getBrand, renderBrandCard } from './modules/m-asset-brand/index.js';
+import { getState, subscribe } from './state/store.js';
+import { setSession, canSee } from './modules/m-shell/index.js';
+
+import {
+  listBrands, getBrand, addBrand, updateBrand, submitIntake,
+} from './modules/m-asset-brand/index.js';
+import {
+  renderBrandLibrary, renderBrandForm, renderBrandCard, collectPatch,
+} from './modules/m-asset-brand/views.js';
+
 import { getSkeletonTemplate } from './modules/m-asset-template/index.js';
 import { buildResearchDesign } from './modules/m-research/index.js';
 import { runDiagnosis } from './modules/m-execution/index.js';
 import { runAnalysis } from './modules/m-analysis/index.js';
 import { renderScoreCard } from './modules/m-monitor/index.js';
 
-const FOCAL_BRAND = 'b_gudeng'; // 骨架對家登（高階認證型）
+const FOCAL_BRAND = 'b_gudeng';
 
+// —— shell 本地狀態（路由 / 開啟中的表單）：ephemeral，不進 STATE ——————
+const ui = { view: 'brands', form: null /* {brandId, mode} */ };
+let diagnosing = false;
+
+// —— 診斷骨架：對焦點品牌跑整條路徑，結果落 STATE.runs ——————————————
 async function runPipeline() {
-  // 1) M-asset-brand：唯讀匯入 1 筆品牌
+  diagnosing = true;
   const brand = getBrand(FOCAL_BRAND);
-
-  // 2) M-asset-template：套 1 個極簡模板
-  const template = getSkeletonTemplate();
-
-  // 3) M-research：brand + template → rd（食譜）
-  const rd = buildResearchDesign(brand, template);
-
-  // 4) M-execution：建 run、fan-out 探測、存 raw_answer
+  const rd = buildResearchDesign(brand, getSkeletonTemplate());
   const run = await runDiagnosis(rd);
-
-  // 5) M-analysis：正規化 → 聚合 → 1 個真分數
-  const score = runAnalysis(run, rd);
-
-  // 6) M-monitor：畫三件套 ①
-  render(brand, score);
+  runAnalysis(run, rd);
+  diagnosing = false;
+  render();
 }
 
-function render(brand, score) {
-  document.getElementById('brand-slot').innerHTML = renderBrandCard(brand);
-  document.getElementById('score-slot').innerHTML = renderScoreCard(score, brand);
+function latestScore(brandId) {
+  const scores = getState().runs.scores.filter((s) => s.brand_id === brandId);
+  return scores[scores.length - 1] || null;
+}
+
+// —— 渲染 —————————————————————————————————————————————
+function navHtml(session) {
+  const tabs = [['brands', '品牌庫'], ['diagnosis', '診斷']]
+    .filter(([v]) => canSee(v, session.role))
+    .map(([v, label]) => `<button class="navlink ${ui.view === v ? 'on' : ''}" data-view="${v}">${label}</button>`)
+    .join('');
+  const roleSw = `
+    <span class="rolesw">
+      <button class="navlink ${session.role === 'god' ? 'on' : ''}" data-role="god">源點 god</button>
+      <button class="navlink ${session.role === 'brand' ? 'on' : ''}" data-role="brand">品牌方（家登）</button>
+    </span>`;
+  return `${tabs}<span class="spacer"></span>${roleSw}`;
+}
+
+function viewHtml(session) {
+  // 表單優先（編輯 / intake）
+  if (ui.form) {
+    const brand = getBrand(ui.form.brandId);
+    if (brand) return renderBrandForm(brand, ui.form.mode);
+    ui.form = null;
+  }
+  if (ui.view === 'brands') {
+    return renderBrandLibrary(listBrands(session), session);
+  }
+  if (ui.view === 'diagnosis') {
+    const brand = getBrand(FOCAL_BRAND);
+    const score = latestScore(FOCAL_BRAND);
+    if (!score && !diagnosing) { runPipeline(); return '<div class="card muted">診斷中…</div>'; }
+    return renderBrandCard(brand) + (score
+      ? renderScoreCard(score, brand)
+      : '<div class="card muted">診斷中…</div>')
+      + '<div class="actions"><button class="rerun" data-act="diagnose">重新診斷</button></div>';
+  }
+  return '';
+}
+
+function render() {
+  const session = getState().session;
+  if (!canSee(ui.view, session.role)) ui.view = 'brands'; // role-gate 失格 → 回品牌庫
+  document.getElementById('nav').innerHTML = navHtml(session);
+  document.getElementById('view').innerHTML = viewHtml(session);
+}
+
+// —— 事件委派（所有寫入都走 owner 模組的 action）——————————————
+function onClick(e) {
+  const t = e.target.closest('[data-view],[data-role],[data-act]');
+  if (!t) return;
+  const session = getState().session;
+
+  if (t.dataset.view) { ui.view = t.dataset.view; ui.form = null; render(); return; }
+
+  if (t.dataset.role) {
+    if (t.dataset.role === 'brand') setSession({ role: 'brand', brand_id: FOCAL_BRAND });
+    else setSession({ role: 'god', brand_id: null });
+    ui.form = null;
+    return; // setSession 的 commit 會觸發 subscribe → render
+  }
+
+  const act = t.dataset.act;
+  if (act === 'add') { const id = addBrand(session); ui.form = { brandId: id, mode: 'god' }; render(); return; }
+  if (act === 'edit') { ui.form = { brandId: t.dataset.brand, mode: 'god' }; render(); return; }
+  if (act === 'intake') { ui.form = { brandId: t.dataset.brand, mode: 'intake' }; render(); return; }
+  if (act === 'cancel') { ui.form = null; render(); return; }
+  if (act === 'save') {
+    const form = t.closest('form');
+    const brandId = form.dataset.brand;
+    const patch = collectPatch(form);
+    try {
+      if (form.dataset.mode === 'god') updateBrand(brandId, patch, session);
+      else submitIntake(brandId, patch, session);
+      ui.form = null; // 成功才關表單；commit 會觸發 render
+    } catch (err) { alert(err.message); }
+    return;
+  }
+  if (act === 'diagnose') { runPipeline(); return; }
 }
 
 function boot() {
-  const btn = document.getElementById('rerun');
-  if (btn) btn.addEventListener('click', () => runPipeline());
-  runPipeline();
+  document.getElementById('app').addEventListener('click', onClick);
+  subscribe(() => render()); // STATE 變 → 重畫（UI 只把 STATE 畫出來）
+  render();
 }
 
 document.addEventListener('DOMContentLoaded', boot);

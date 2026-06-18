@@ -30,6 +30,23 @@ body {
 .shell .name { color: var(--card); font-weight: 600; }
 .shell .tagline { color: var(--dim); font-size: 13px; }
 
+/* —— nav / role 切換 —— */
+.navbar { display: flex; align-items: center; gap: 6px; flex: 1; }
+.navbar .spacer { flex: 1; }
+.rolesw { display: flex; gap: 6px; }
+.navlink {
+  font-family: var(--sans);
+  font-size: 13px;
+  color: var(--dim);
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: var(--r-md);
+  padding: 5px 12px;
+  cursor: pointer;
+}
+.navlink:hover { color: var(--card); }
+.navlink.on { color: var(--card); border-color: var(--vital); background: rgba(22,179,166,.15); }
+
 main {
   max-width: 760px;
   margin: 0 auto;
@@ -128,6 +145,45 @@ code {
 }
 
 .actions { display: flex; gap: 10px; }
+.form-actions { display: flex; align-items: center; gap: 12px; margin-top: 16px; }
+.form-actions .completeness { font-family: var(--mono); font-size: 13px; color: var(--vital-d); margin-left: auto; }
+
+/* —— 品牌編輯 / intake 表單 —— */
+.brand-form .note { font-size: 13px; margin: 4px 0 16px; }
+.fields { display: grid; gap: 14px; }
+.field { display: grid; gap: 4px; }
+.field .fl { font-size: 13px; color: var(--muted); }
+.field .hint { font-style: normal; color: var(--dim); font-size: 11px; margin-left: 6px; }
+.field input, .field textarea {
+  font-family: var(--sans);
+  font-size: 14px;
+  color: var(--ink);
+  background: var(--paper);
+  border: 1px solid var(--hair);
+  border-radius: var(--r-md);
+  padding: 8px 10px;
+  resize: vertical;
+}
+.field input:focus, .field textarea:focus { outline: none; border-color: var(--vital); }
+.field.ro .rovalue { font-size: 14px; color: var(--ink); padding: 8px 10px; background: var(--line); border-radius: var(--r-md); white-space: pre-wrap; }
+
+/* —— 完整度條 —— */
+.bar { display: inline-block; width: 90px; height: 8px; background: var(--line); border-radius: var(--r-sm); overflow: hidden; vertical-align: middle; }
+.bar .fill { display: block; height: 100%; background: var(--vital); }
+.row-acts { white-space: nowrap; }
+button.link {
+  font-family: var(--sans); font-size: 13px;
+  color: var(--vital-d); background: transparent; border: none;
+  cursor: pointer; padding: 2px 6px; text-decoration: underline;
+}
+button.ghost {
+  font-family: var(--sans); font-size: 14px;
+  color: var(--muted); background: transparent;
+  border: 1px solid var(--hair); border-radius: var(--r-md);
+  padding: 9px 16px; cursor: pointer;
+}
+button.ghost:hover { color: var(--ink); border-color: var(--muted); }
+
 button.rerun {
   font-family: var(--sans);
   font-size: 14px;

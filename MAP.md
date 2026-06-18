@@ -92,7 +92,7 @@
 |---|---|
 | 交接包完成 | ✅ |
 | 進 Claude Code · walking skeleton 第一個 PR | ✅（`src/`：家登→3問句→1模型→64.3% 真分數，見 `src/README.md`） |
-| M-asset-brand 做完整（範本模組） | ⬜ |
+| M-asset-brand 做完整（範本模組） | ✅（品牌庫＋god編輯＋品牌方intake＋role-gate/RLS；`src/modules/m-asset-brand/`） |
 | 其餘模組依序加肉 | ⬜ |
 
 ---

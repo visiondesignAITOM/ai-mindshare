@@ -3,27 +3,21 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>AI Mindshare · Walking Skeleton</title>
+  <title>AI Mindshare</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=Noto+Sans+TC:wght@300;400;500;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="src/styles/app.css">
 </head>
-<body>
+<body id="app">
 
   <header class="shell">
     <span class="dot"></span>
     <span class="name">AI Mindshare</span>
-    <span class="tagline">Walking Skeleton · 探測 → 分析一條通到尾</span>
+    <span class="navbar" id="nav"></span>
   </header>
 
-  <main>
-    <div id="brand-slot"><div class="card muted">載入中…</div></div>
-    <div id="score-slot"><div class="card muted">診斷中…</div></div>
-    <div class="actions">
-      <button class="rerun" id="rerun">重新診斷</button>
-    </div>
-  </main>
+  <main id="view"></main>
 
   <script type="module" src="src/app.js"></script>
 </body>
